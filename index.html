@@ -53,11 +53,11 @@
       background: #fffaf0;
       border: 2px dashed #dd6b20;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      justify-content: center;
-      padding: 8px;
-      gap: 4px;
+      justify-content: space-between;
+      padding: 6px 8px;
+      gap: 6px;
     }
     .word-card.free-box-card.selected {
       background: #feebc8;
@@ -66,27 +66,35 @@
     }
     .free-box-label {
       font-size: 0.65rem;
+      line-height: 1.05;
       color: #dd6b20;
       font-weight: bold;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      flex-shrink: 0;
     }
-        input[type="text"].free-box-input {
+    input[type="text"].free-box-input {
+      flex: 1;
+      min-width: 0;
       width: 100% !important;
-      padding: 3px 4px !important;
-      font-size: 0.65rem !important;
+      padding: 6px 4px !important;
+      font-size: 0.95rem !important;
+      font-weight: bold !important;
       line-height: 1.2 !important;
       height: auto !important;
       border: 1px solid #cbd5e0;
-      border-radius: 4px;
+      border-radius: 6px;
       text-align: center;
       margin-bottom: 0 !important;
       background: #ffffff;
+      color: var(--text);
     }
-
     .free-box-input:focus {
       outline: none;
       border-color: #dd6b20;
       box-shadow: 0 0 0 2px rgba(221, 107, 32, 0.2);
     }
+
   </style>
 </head>
 <body>
@@ -665,7 +673,7 @@ function renderCardGroup(type, words) {
 
   const label = document.createElement("div");
   label.className = "free-box-label";
-  label.textContent = "✏️ 自由入力";
+  label.textContent = "自由入力";
 
   const input = document.createElement("input");
   input.type = "text";
