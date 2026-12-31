@@ -11,7 +11,7 @@
     body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.6; }
     .container { max-width: 840px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--border); }
-    header h1 { margin: 0; font-size: 1.6rem; color: var(--primary); }
+    header h1 { margin: 0; font-size: clamp(1.1rem, 4.8vw, 1.6rem); color: var(--primary); white-space: nowrap; }
     .badge { display: inline-block; background: #ebf8ff; color: var(--primary); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; margin-top: 6px; }
     .panel { background: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; }
     .hidden { display: none !important; }
@@ -33,14 +33,14 @@
     .word-card:hover { background: #e2e8f0; transform: translateY(-1px); }
     .word-card.selected { background: #ebf8ff; border-color: var(--primary); color: var(--primary); box-shadow: 0 2px 6px rgba(43,108,176,0.25); }
     .preview-box { background: #fffaf0; border: 2px dashed #ed8936; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0; }
-    .preview-haiku { font-size: 1.35rem; font-weight: bold; letter-spacing: 0.05em; margin: 8px 0; color: #1a202c; }
+    .preview-haiku { font-size: 1.35rem; font-weight: bold; letter-spacing: 0.05em; margin: 8px 0; color: #1a202c; white-space: pre-line; line-height: 1.8; }
     .member-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .member-chip { background: #edf2f7; padding: 6px 12px; border-radius: 999px; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
     .member-chip.done { background: #c6f6d5; color: #22543d; font-weight: bold; }
     .haiku-result-card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; background: #ffffff; display: flex; flex-direction: column; gap: 10px; }
     .haiku-result-card.winner { border: 3px solid #ecc94b; background: #fffff0; }
     .haiku-author { font-weight: bold; color: var(--primary); display: flex; justify-content: space-between; align-items: center; }
-    .haiku-verse { font-size: 1.4rem; font-weight: bold; text-align: center; padding: 10px 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; }
+    .haiku-verse { font-size: 1.4rem; font-weight: bold; text-align: center; padding: 10px 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; white-space: pre-line; line-height: 1.8; }
     .vote-count { background: var(--accent); color: white; padding: 2px 10px; border-radius: 999px; font-size: 0.9rem; }
     .host-bar { background: #edf2f7; border: 1px solid #cbd5e0; padding: 14px; border-radius: 10px; margin-bottom: 20px; }
     .host-bar-title { font-size: 0.85rem; font-weight: bold; color: #4a5568; margin-bottom: 8px; }
@@ -92,7 +92,7 @@
 <body>
 <div class="container">
   <header>
-    <h1>🌸 金融2部 俳句ゲーム大会 🌸</h1>
+    <h1>🌸金融2部 俳句ゲーム大会🌸</h1>
     <div id="room-badge" class="badge hidden">ルームID: <span id="display-room-id"></span></div>
   </header>
 
@@ -702,13 +702,14 @@ function renderCardGroup(type, words) {
 
 function updatePreview() {
   const k = mySelected.kami || "〇〇〇〇〇", n = mySelected.naka || "〇〇〇〇〇〇〇", s = mySelected.shimo || "〇〇〇〇〇";
-  document.getElementById("preview-text").textContent = `${k}　${n}　${s}`;
+  document.getElementById("preview-text").textContent = `${k}\n${n}\n${s}`;
   document.getElementById("btn-submit-haiku").disabled = !(mySelected.kami && mySelected.naka && mySelected.shimo);
 }
 
 document.getElementById("btn-submit-haiku").addEventListener("click", () => {
-  roomRef.child(`members/${userId}`).update({ submitted: true, haiku: { kami: mySelected.kami, naka: mySelected.naka, shimo: mySelected.shimo, full: `${mySelected.kami}　${mySelected.naka}　${mySelected.shimo}` } });
+  roomRef.child(`members/${userId}`).update({ submitted: true, haiku: { kami: mySelected.kami, naka: mySelected.naka, shimo: mySelected.shimo, full: `${mySelected.kami}\n${mySelected.naka}\n${mySelected.shimo}` } });
 });
+
 document.getElementById("btn-edit-haiku").addEventListener("click", () => roomRef.child(`members/${userId}`).update({ submitted: false }));
 function listenRoom() {
   roomRef.on("value", (snap) => {
@@ -740,7 +741,7 @@ function listenRoom() {
       document.getElementById("submit-progress").textContent = `${doneCount} / ${memberIds.length}`;
       const me = members[userId];
       if (me && me.cards && !myCards) { myCards = me.cards; renderCardGroup("kami", myCards.kami); renderCardGroup("naka", myCards.naka); renderCardGroup("shimo", myCards.shimo); updatePreview(); }
-      if (me && me.submitted) { document.getElementById("builder-area").classList.add("hidden"); document.getElementById("submitted-wait-area").classList.remove("hidden"); document.getElementById("submitted-text").textContent = me.haiku ? me.haiku.full : ""; }
+      if (me && me.submitted) { document.getElementById("builder-area").classList.add("hidden"); document.getElementById("submitted-wait-area").classList.remove("hidden"); document.getElementById("submitted-text").textContent = me.haiku ? `${me.haiku.kami}\n${me.haiku.naka}\n${me.haiku.shimo}` : ""; }
       else { document.getElementById("builder-area").classList.remove("hidden"); document.getElementById("submitted-wait-area").classList.add("hidden"); }
     }
     if (status === "presenting" || status === "voting" || status === "result") {
@@ -766,7 +767,7 @@ function renderHaikuCards(status, members, votes) {
     const card = document.createElement("div"); card.className = "haiku-result-card" + (isWinner ? " winner" : "");
     const authorDiv = document.createElement("div"); authorDiv.className = "haiku-author"; authorDiv.innerHTML = `<span>${isWinner ? "👑 " : "👤 "}${m.name}</span>`;
     if (status === "result") { const badge = document.createElement("span"); badge.className = "vote-count"; badge.textContent = `${count} 票`; authorDiv.appendChild(badge); }
-    const verseDiv = document.createElement("div"); verseDiv.className = "haiku-verse"; verseDiv.textContent = m.haiku ? m.haiku.full : "（未提出）";
+    const verseDiv = document.createElement("div"); verseDiv.className = "haiku-verse"; verseDiv.textContent = m.haiku ? `${m.haiku.kami}\n${m.haiku.naka}\n${m.haiku.shimo}` : "（未提出）";
     card.appendChild(authorDiv); card.appendChild(verseDiv);
     if (status === "voting" && uid !== userId && m.haiku) {
       const btn = document.createElement("button");
