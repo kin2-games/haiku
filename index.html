@@ -71,14 +71,16 @@
     }
     .free-box-input {
       width: 100%;
-      padding: 6px;
-      font-size: 0.9rem;
+      padding: 3px 6px;
+      font-size: 0.75rem;
+      line-height: 1.2;
       border: 1px solid #cbd5e0;
-      border-radius: 6px;
+      border-radius: 4px;
       text-align: center;
       margin-bottom: 0 !important;
       background: #ffffff;
     }
+
     .free-box-input:focus {
       outline: none;
       border-color: #dd6b20;
@@ -215,7 +217,7 @@ const THEME_DATA = {
   spring: {
     title: "🌷 春・新生活",
     kami: {
-      cute: ["さくらんぼ", "ぴかぴかの", "ふわふわと", "春うらら", "ちいさな手", "つくしの子", "はなびらが", "うさぎさん", "ぽかぽかと", "おひさまが"],
+      cute: ["さくらんぼ", "ぴかぴかの", "ふわふわと", "春うらら", "ちいさな手", "つくしの子", "はなびらが", "うさぎさん", "つくしんぼ", "おひさまが"],
       edo: ["いざゆかん", "江戸の春", "殿ごらん", "桜吹雪", "忍び足", "いでよ春", "城下町", "侍の", "花見かな", "いざ勝負"],
       onomatope: ["ひらひらと", "ぽかぽかと", "わくわくと", "どきどきと", "らんらんと", "きらきらと", "そよそよと", "うきうきと", "ルンルンで", "くしゃみ出た"],
       normal: ["春隣", "梅の花", "桜舞う", "春の風", "日の光", "青空に", "新学期", "入学式", "桜咲く", "春の朝"],
@@ -554,12 +556,18 @@ const CATEGORIES = ["cute", "edo", "onomatope", "normal", "yoji", "power", "buzz
 function shuffle(a) { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 
 function dealNineCards(p) {
+  const used = new Set();
   const picked = CATEGORIES.map(cat => {
     const list = p[cat] || [];
-    return list[Math.floor(Math.random() * list.length)];
+    const available = list.filter(w => !used.has(w));
+    const pool = available.length > 0 ? available : list;
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    used.add(chosen);
+    return chosen;
   });
   return shuffle(picked);
 }
+
 
 const invitedRoomId = new URLSearchParams(window.location.search).get("room");
 if (invitedRoomId) {
